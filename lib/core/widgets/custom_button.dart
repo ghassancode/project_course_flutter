@@ -7,7 +7,7 @@ class CustomButton extends StatelessWidget {
   final VoidCallback? onPressed;
   final double? width;
 
-  const CustomButton({
+  CustomButton({
     super.key,
     required this.text,
     this.onPressed,

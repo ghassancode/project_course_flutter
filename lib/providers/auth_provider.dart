@@ -1,64 +1,53 @@
 import 'package:flutter/material.dart';
-import 'package:dio/dio.dart';
+import 'package:home_decore_app/core/service_locator.dart';
+import 'package:home_decore_app/core/user_session_service.dart';
+import 'package:home_decore_app/services/auth_service.dart';
+import 'package:home_decore_app/model/user_model.dart';
 
 class AuthProvider extends ChangeNotifier {
-  String? _token;
   bool _isLoading = false;
+  UserModel? _user;
 
-  String? get token => _token;
   bool get isLoading => _isLoading;
-  bool get isAuthenticated => _token != null;
+  UserModel? get user => _user;
+  bool get isAuthenticated => getIt<UserSessionService>().isAuthenticated();
 
-  final Dio _dio = Dio(
-    BaseOptions(
-      baseUrl: 'http://127.0.0.1:8000/',
-      connectTimeout: Duration(seconds: 5),
-      receiveTimeout: Duration(seconds: 3),
-    ),
-  );
+  final AuthService _authService = getIt<AuthService>();
+  final UserSessionService _sessionService = getIt<UserSessionService>();
 
   Future<bool> login(String email, String password) async {
     _isLoading = true;
     notifyListeners();
 
-    try {
-      Response response = await _dio.post(
-        'login',
-        data: {'email': email, 'password': password},
-      );
+    final token = await _authService.login(email, password);
 
-      if (response.data['status'] == 'success') {
-        _token = response.data['token'];
-        _isLoading = false;
-        notifyListeners();
-        return true;
-      } else {
-        _isLoading = false;
-        notifyListeners();
-        return false;
-      }
-    } catch (e) {
+    if (token != null) {
+      await _sessionService.saveToken(token: token);
+      _user = await _authService.getProfile();
       _isLoading = false;
       notifyListeners();
-      print('Login error: $e');
+      return true;
+    } else {
+      _isLoading = false;
+      notifyListeners();
       return false;
     }
   }
 
-  Future<bool> logout() async {
-    try {
-      await _dio.post(
-        'logout',
-        options: Options(headers: {'Authorization': 'Bearer $_token'}),
-      );
-      _token = null;
+  Future<void> tryAutoLogin() async {
+    if (_sessionService.isAuthenticated()) {
+      _user = await _authService.getProfile();
       notifyListeners();
-      return true;
-    } catch (e) {
-      print('Logout error: $e');
-      _token = null;
-      notifyListeners();
-      return false;
     }
+  }
+
+  Future<bool> logout() async {
+    final success = await _authService.logout();
+    if (success) {
+      await _sessionService.clearToken();
+      _user = null;
+      notifyListeners();
+    }
+    return success;
   }
 }

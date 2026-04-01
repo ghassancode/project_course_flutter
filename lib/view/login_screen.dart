@@ -9,17 +9,16 @@ import 'package:home_decore_app/core/theme_app.dart';
 import '../../providers/auth_provider.dart';
 
 class LoginView extends StatefulWidget {
-  const LoginView({super.key});
+  LoginView({super.key});
 
   @override
   State<LoginView> createState() => _LoginViewState();
 }
 
 class _LoginViewState extends State<LoginView> {
-  final _emailController = TextEditingController();
-  final _passwordController = TextEditingController();
+  final _emailController = TextEditingController(text: 'user@email.com');
+  final _passwordController = TextEditingController(text: 'user123456');
   final _formKey = GlobalKey<FormState>();
-  bool _isLoading = false;
 
   @override
   void dispose() {
@@ -30,27 +29,19 @@ class _LoginViewState extends State<LoginView> {
 
   Future<void> _login() async {
     if (_formKey.currentState!.validate()) {
-      setState(() {
-        _isLoading = true;
-      });
-
       bool success = await Provider.of<AuthProvider>(
         context,
         listen: false,
       ).login(_emailController.text, _passwordController.text);
 
-      setState(() {
-        _isLoading = false;
-      });
-
       if (success) {
         Navigator.pushReplacement(
           context,
-          MaterialPageRoute(builder: (context) => const BottomNav()),
+          MaterialPageRoute(builder: (context) => BottomNav()),
         );
       } else {
         ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(content: Text('Login failed. Check credentials.')),
+          SnackBar(content: Text('Login failed. Check credentials.')),
         );
       }
     }
@@ -58,137 +49,133 @@ class _LoginViewState extends State<LoginView> {
 
   @override
   Widget build(BuildContext context) {
+    final authProvider = Provider.of<AuthProvider>(context);
+
     return Scaffold(
       backgroundColor: Colors.white,
       body: Form(
         key: _formKey,
-        child: Column(
-          children: [
-            SizedBox(height: 36.h),
-
-            Text(
-              'Log In',
-              style: TextStyle(
-                color: ThemeApp.pinkColorApp,
-                fontSize: 20.sp,
-                fontWeight: FontWeight.bold,
+        child: SingleChildScrollView(
+          child: Column(
+            children: [
+              SizedBox(height: 36.h),
+              Text(
+                'Log In',
+                style: TextStyle(
+                  color: ThemeApp.pinkColorApp,
+                  fontSize: 20.sp,
+                  fontWeight: FontWeight.bold,
+                ),
               ),
-            ),
-            SizedBox(height: 50.h),
-
-            Padding(
-              padding: EdgeInsets.symmetric(horizontal: 32.w),
-              child: Align(
-                alignment: Alignment.centerLeft,
+              SizedBox(height: 50.h),
+              Padding(
+                padding: EdgeInsets.symmetric(horizontal: 32.w),
+                child: Align(
+                  alignment: Alignment.centerLeft,
+                  child: Text(
+                    'Welcome',
+                    style: TextStyle(
+                      color: ThemeApp.blackColorApp,
+                      fontSize: 22.sp,
+                      fontWeight: FontWeight.bold,
+                    ),
+                  ),
+                ),
+              ),
+              SizedBox(height: 11.h),
+              Padding(
+                padding: EdgeInsets.only(left: 32.w),
+                child: Align(
+                  alignment: Alignment.centerLeft,
+                  child: Text(
+                    'Please enter your details to proceed.',
+                    style: Theme.of(context).textTheme.bodySmall,
+                  ),
+                ),
+              ),
+              SizedBox(height: 67.h),
+              CustomTextField(
+                controller: _emailController,
+                title: 'Username Or Email',
+                hintText: 'user@email.com',
+                keyboardType: TextInputType.emailAddress,
+              ),
+              SizedBox(height: 25.h),
+              CustomTextField(
+                controller: _passwordController,
+                title: 'Password',
+                hintText: '••••••••',
+                isPassword: true,
+                keyboardType: TextInputType.visiblePassword,
+              ),
+              SizedBox(height: 50.h),
+              CustomButton(
+                text: authProvider.isLoading ? 'Logging in...' : 'Log In',
+                onPressed: authProvider.isLoading
+                    ? null
+                    : () async {
+                        await _login();
+                      },
+              ),
+              SizedBox(height: 15.h),
+              TextButton(
+                onPressed: () {},
                 child: Text(
-                  'Welcome',
+                  'Forgot Password?',
                   style: TextStyle(
                     color: ThemeApp.blackColorApp,
-                    fontSize: 22.sp,
+                    fontSize: 12.sp,
                     fontWeight: FontWeight.bold,
                   ),
                 ),
               ),
-            ),
-            SizedBox(height: 11.h),
-            Padding(
-              padding: EdgeInsets.only(left: 32.w),
-              child: Align(
-                alignment: Alignment.centerLeft,
-                child: Text(
-                  'Please enter your details to proceed.',
-                  style: Theme.of(context).textTheme.bodySmall,
-                ),
-              ),
-            ),
-            SizedBox(height: 67.h),
-
-            CustomTextField(
-              controller: _emailController,
-              title: 'Username Or Email',
-              hintText: 'user@email.com',
-              keyboardType: TextInputType.emailAddress,
-            ),
-            SizedBox(height: 25.h),
-            CustomTextField(
-              controller: _passwordController,
-              title: 'Password',
-              hintText: '••••••••',
-              isPassword: true,
-              keyboardType: TextInputType.visiblePassword,
-            ),
-            SizedBox(height: 50.h),
-
-            CustomButton(
-              text: _isLoading ? 'Logging in...' : 'Log In',
-              onPressed: _isLoading
-                  ? null
-                  : () async {
-                      await _login();
-                    },
-            ),
-
-            SizedBox(height: 15.h),
-            TextButton(
-              onPressed: () {},
-              child: Text(
-                'Forgot Password?',
+              SizedBox(height: 40.h),
+              Text(
+                'or sign up with',
                 style: TextStyle(
-                  color: ThemeApp.blackColorApp,
+                  color: ThemeApp.blackColorApp.withOpacity(0.5),
                   fontSize: 12.sp,
-                  fontWeight: FontWeight.bold,
                 ),
               ),
-            ),
-            SizedBox(height: 40.h),
-
-            Text(
-              'or sign up with',
-              style: TextStyle(
-                color: ThemeApp.blackColorApp.withOpacity(0.5),
-                fontSize: 12.sp,
-              ),
-            ),
-            SizedBox(height: 20.h),
-
-            Row(
-              mainAxisAlignment: MainAxisAlignment.center,
-              children: [
-                SocialIconButton(
-                  imagePath: 'images/Facebook Icon.png',
-                  onTap: () {},
-                ),
-                SizedBox(width: 20.w),
-                SocialIconButton(
-                  imagePath: 'images/Google Icon.png',
-                  onTap: () {},
-                ),
-              ],
-            ),
-            SizedBox(height: 40.h),
-
-            InkWell(
-              child: RichText(
-                text: TextSpan(
-                  text: "Don't have an account? ",
-                  style: TextStyle(
-                    color: ThemeApp.blackColorApp,
-                    fontSize: 13.sp,
+              SizedBox(height: 20.h),
+              Row(
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: [
+                  SocialIconButton(
+                    imagePath: 'images/Facebook Icon.png',
+                    onTap: () {},
                   ),
-                  children: [
-                    TextSpan(
-                      text: 'Sign Up',
-                      style: TextStyle(
-                        color: ThemeApp.pinkColorApp,
-                        fontWeight: FontWeight.bold,
-                      ),
+                  SizedBox(width: 20.w),
+                  SocialIconButton(
+                    imagePath: 'images/Google Icon.png',
+                    onTap: () {},
+                  ),
+                ],
+              ),
+              SizedBox(height: 40.h),
+              InkWell(
+                child: RichText(
+                  text: TextSpan(
+                    text: "Don't have an account? ",
+                    style: TextStyle(
+                      color: ThemeApp.blackColorApp,
+                      fontSize: 13.sp,
                     ),
-                  ],
+                    children: [
+                      TextSpan(
+                        text: 'Sign Up',
+                        style: TextStyle(
+                          color: ThemeApp.pinkColorApp,
+                          fontWeight: FontWeight.bold,
+                        ),
+                      ),
+                    ],
+                  ),
                 ),
               ),
-            ),
-            SizedBox(height: 20.h),
-          ],
+              SizedBox(height: 20.h),
+            ],
+          ),
         ),
       ),
     );

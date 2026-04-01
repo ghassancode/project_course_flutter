@@ -1,15 +1,16 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:home_decore_app/core/material_app.dart';
-import 'package:home_decore_app/view/onboarding_screen.dart';
+import 'package:home_decore_app/core/service_locator.dart';
 
-void main() {
-  // runApp(OnboardingScreen());
+void main() async {
+  WidgetsFlutterBinding.ensureInitialized();
+  await setupServiceLocator();
   runApp(HomeDecoreApp());
 }
 
 class HomeDecoreApp extends StatelessWidget {
-  const HomeDecoreApp({super.key});
+  HomeDecoreApp({super.key});
 
   @override
   Widget build(BuildContext context) {

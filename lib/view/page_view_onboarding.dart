@@ -10,7 +10,7 @@ import '../providers/onboarding_provider.dart';
 import '../providers/app_state_provider.dart';
 
 class PageViewOnboarding extends StatelessWidget {
-  const PageViewOnboarding({super.key});
+  PageViewOnboarding({super.key});
 
   @override
   Widget build(BuildContext context) {
@@ -58,7 +58,7 @@ class PageViewOnboarding extends StatelessWidget {
                             Navigator.pushReplacement(
                               context,
                               MaterialPageRoute(
-                                builder: (context) => const LoginView(),
+                                builder: (context) => LoginView(),
                               ),
                             );
                           }

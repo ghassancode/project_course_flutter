@@ -8,17 +8,17 @@ import 'package:provider/provider.dart';
 import '../providers/app_state_provider.dart';
 
 class SplashScreen extends StatelessWidget {
-  const SplashScreen({super.key});
+  SplashScreen({super.key});
 
   @override
   Widget build(BuildContext context) {
-    Future.delayed(const Duration(seconds: 3), () {
+    Future.delayed(Duration(seconds: 3), () {
       final provider = Provider.of<AppStateProvider>(context, listen: false);
       Widget nextRoute;
       if (provider.isLoggedIn) {
-        nextRoute = const BottomNav();
+        nextRoute = BottomNav();
       } else if (provider.hasSeenOnboarding) {
-        nextRoute = const LoginView();
+        nextRoute = LoginView();
       } else {
         nextRoute = OnboardingScreen();
       }

@@ -3,7 +3,7 @@ import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:home_decore_app/core/theme_app.dart';
 
 class CirclerIcon extends StatelessWidget {
-  const CirclerIcon({super.key});
+  CirclerIcon({super.key});
 
   @override
   Widget build(BuildContext context) {
